@@ -1,0 +1,19 @@
+{{- if .Values.leaderElection.enabled }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "image-preload.fullname" . }}-leader-election-rolebinding
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "image-preload.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "image-preload.fullname" . }}-leader-election-role
+subjects:
+- kind: ServiceAccount
+  name: {{ include "image-preload.serviceAccountName" . }}
+  namespace: {{ .Release.Namespace }}
+{{- end }}
+
+

@@ -1,0 +1,179 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: imagepreloads.imagepreload.devcontainers.io
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.11.1
+  labels:
+    {{- include "image-preload.labels" . | nindent 4 }}
+spec:
+  group: imagepreload.devcontainers.io
+  names:
+    kind: ImagePreload
+    listKind: ImagePreloadList
+    plural: imagepreloads
+    singular: imagepreload
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .spec.image
+      name: Image
+      type: string
+    - jsonPath: .status.phase
+      name: Phase
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ImagePreload is the Schema for the imagepreloads API
+        properties:
+          apiVersion:
+            description: 'APIVersion defines the versioned schema of this representation
+              of an object.'
+            type: string
+          kind:
+            description: 'Kind is a string value representing the REST resource this
+              object represents.'
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: ImagePreloadSpec defines the desired state of ImagePreload
+            properties:
+              image:
+                description: Image is the container image to preload
+                type: string
+              imagePullSecrets:
+                description: ImagePullSecrets is an optional list of references to
+                  secrets in the same namespace to use for pulling the image
+                items:
+                  description: LocalObjectReference contains enough information to
+                    let you locate the referenced object inside the same namespace.
+                  properties:
+                    name:
+                      description: 'Name of the referent.'
+                      type: string
+                  type: object
+                type: array
+              failureThreshold:
+                description: FailureThreshold is the percentage of nodes that can fail
+                  before marking the entire preload as failed. Default is 30 (30%)
+                type: integer
+                minimum: 0
+                maximum: 100
+                default: 30
+              maxPullRetries:
+                description: MaxPullRetries is the maximum number of pull failures allowed
+                  per node before marking it as failed. Default is 10
+                type: integer
+                minimum: 1
+                default: 10
+            required:
+            - image
+            type: object
+          status:
+            description: ImagePreloadStatus defines the observed state of ImagePreload
+            properties:
+              completionTime:
+                description: CompletionTime is the timestamp when preloading completed
+                format: date-time
+                type: string
+              daemonSetName:
+                description: DaemonSetName is the name of the created DaemonSet
+                type: string
+              nodes:
+                description: Nodes contains the preload status for each node
+                items:
+                  description: NodePreloadStatus represents the preload status on
+                    a single node
+                  properties:
+                    message:
+                      description: Message provides additional information about the
+                        node status
+                      type: string
+                    nodeName:
+                      description: NodeName is the name of the node
+                      type: string
+                    phase:
+                      description: Phase indicates the current phase of preloading
+                        on this node
+                      enum:
+                      - Pending
+                      - Pulling
+                      - Ready
+                      - Failed
+                      - Unschedulable
+                      type: string
+                    readyTime:
+                      description: ReadyTime is the timestamp when the image became
+                        ready on this node
+                      format: date-time
+                      type: string
+                    reason:
+                      description: Reason provides the reason why the pod cannot be
+                        scheduled on this node
+                      type: string
+                    pullFailures:
+                      description: PullFailures is the number of times image pull has failed on this node
+                      type: integer
+                      format: int32
+                    startTime:
+                      description: StartTime is the timestamp when preloading started on this node
+                      format: date-time
+                      type: string
+                    taints:
+                      description: Taints contains the taints that prevent scheduling
+                        on this node
+                      items:
+                        description: The node this Taint is attached to has the "effect"
+                          on any pod that does not tolerate the Taint.
+                        properties:
+                          effect:
+                            description: Required. The effect of the taint on pods
+                              that do not tolerate the taint.
+                            type: string
+                          key:
+                            description: Required. The taint key to be applied to
+                              a node.
+                            type: string
+                          timeAdded:
+                            description: TimeAdded represents the time at which the
+                              taint was added.
+                            format: date-time
+                            type: string
+                          value:
+                            description: The taint value corresponding to the taint
+                              key.
+                            type: string
+                        required:
+                        - effect
+                        - key
+                        type: object
+                      type: array
+                  required:
+                  - nodeName
+                  - phase
+                  type: object
+                type: array
+              phase:
+                description: Phase indicates the overall phase of the preload operation
+                enum:
+                - Preloading
+                - Completed
+                - Failed
+                type: string
+              startTime:
+                description: StartTime is the timestamp when preloading started
+                format: date-time
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
+
+

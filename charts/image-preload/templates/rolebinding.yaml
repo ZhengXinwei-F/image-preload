@@ -1,0 +1,31 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "image-preload.fullname" . }}-manager-rolebinding
+  labels:
+    {{- include "image-preload.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "image-preload.fullname" . }}-manager-role
+subjects:
+- kind: ServiceAccount
+  name: {{ include "image-preload.serviceAccountName" . }}
+  namespace: {{ .Release.Namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "image-preload.fullname" . }}-proxy-rolebinding
+  labels:
+    {{- include "image-preload.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "image-preload.fullname" . }}-proxy-role
+subjects:
+- kind: ServiceAccount
+  name: {{ include "image-preload.serviceAccountName" . }}
+  namespace: {{ .Release.Namespace }}
+
+

@@ -1,0 +1,20 @@
+apiVersion: imagepreload.devcontainers.io/v1alpha1
+kind: ImagePreload
+metadata:
+  name: private-image-example
+spec:
+  # 私有镜像仓库的镜像
+  image: myregistry.example.com/myapp:v1.0.0
+  
+  # 使用 imagePullSecrets 进行认证
+  imagePullSecrets:
+  - name: my-registry-secret
+---
+# 创建 Secret 的示例（需要先创建）
+# kubectl create secret docker-registry my-registry-secret \
+#   --docker-server=myregistry.example.com \
+#   --docker-username=myuser \
+#   --docker-password=mypassword \
+#   --docker-email=myemail@example.com
+
+

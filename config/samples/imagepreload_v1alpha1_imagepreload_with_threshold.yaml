@@ -1,0 +1,14 @@
+apiVersion: imagepreload.devcontainers.io/v1alpha1
+kind: ImagePreload
+metadata:
+  name: nginx-with-threshold
+spec:
+  # 要预加载的镜像
+  image: nginx:latest
+  
+  # 失败阈值：允许 20% 的节点失败
+  failureThreshold: 20
+  
+  # 每个节点最多允许 5 次拉取失败
+  maxPullRetries: 5
+

@@ -1,0 +1,16 @@
+apiVersion: v2
+name: image-preload
+description: A Helm chart for image-preload controller
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - kubernetes
+  - image
+  - preload
+  - daemonset
+maintainers:
+  - name: devcontainers
+home: https://github.com/devcontainers/demo
+
+

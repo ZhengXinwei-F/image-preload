@@ -1,0 +1,45 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "image-preload.fullname" . }}-daemonset-manager
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "image-preload.labels" . | nindent 4 }}
+rules:
+- apiGroups:
+  - apps
+  resources:
+  - daemonsets
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "image-preload.fullname" . }}-daemonset-manager
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "image-preload.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "image-preload.fullname" . }}-daemonset-manager
+subjects:
+- kind: ServiceAccount
+  name: {{ include "image-preload.serviceAccountName" . }}
+  namespace: {{ .Release.Namespace }}
+

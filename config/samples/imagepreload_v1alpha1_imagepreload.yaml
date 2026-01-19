@@ -1,0 +1,19 @@
+apiVersion: imagepreload.devcontainers.io/v1alpha1
+kind: ImagePreload
+metadata:
+  name: nginx-example
+spec:
+  # 要预加载的镜像
+  image: nginx:latest
+  
+  # 可选：失败阈值（默认 30%）
+  # failureThreshold: 30
+  
+  # 可选：每个节点最大重试次数（默认 10）
+  # maxPullRetries: 10
+  
+  # 可选：如果需要私有镜像仓库认证，取消注释下面的配置
+  # imagePullSecrets:
+  # - name: my-registry-secret
+
+
